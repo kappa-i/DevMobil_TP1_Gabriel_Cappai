@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vite/
+docs/
+
+# Fichiers Markdown ignorés, sauf les README
+*.md
+!README.md
