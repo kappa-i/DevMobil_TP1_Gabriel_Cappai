@@ -1,7 +1,7 @@
 import Tweens from './class/Tweens.js';
-import Automaton from './class/Automaton.js';
+import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 
-const CELL_SIZE = 20;
+const CELL_SIZE = 30;
 const FREE_COLOR = '#e8dcc4';
 const WALL_COLOR = '#3b2f2f';
 
@@ -10,7 +10,7 @@ const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-const stage = new Automaton({
+const stage = new AutomatonWithPathfinding({
   rows: Math.floor(canvas.height / CELL_SIZE),
   cols: Math.floor(canvas.width / CELL_SIZE),
   aliveProbability: 0.55,

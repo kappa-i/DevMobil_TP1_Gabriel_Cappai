@@ -28,6 +28,7 @@ index.html            page + canvas
 index.js              programme principal (création des objets, boucle, événements)
 class/                une classe par fichier
   Automaton.js        automate cellulaire (génération et dessin du terrain)
+  AutomatonWithPathfinding.js   hérite d'Automaton : recherche de chemin
   Matrix2D.js         grille 2D (lignes / colonnes, voisinages)
   Circle.js           le cercle qui se déplace
   Vector2D.js         fourni par le cours
