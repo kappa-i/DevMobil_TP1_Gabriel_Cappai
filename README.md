@@ -27,10 +27,14 @@ Le projet est en HTML + JavaScript natif, sans dépendance à l'exécution : n'i
 index.html            page + canvas
 index.js              programme principal (création des objets, boucle, événements)
 class/                une classe par fichier
+  Automaton.js        automate cellulaire (génération et dessin du terrain)
+  Matrix2D.js         grille 2D (lignes / colonnes, voisinages)
+  Circle.js           le cercle qui se déplace
   Vector2D.js         fourni par le cours
   Tweens.js           fourni par le cours
 lib/
   mainloop.min.js     MainLoop.js (boucle d'animation)
+  math.js             fonctions utilitaires
 docs/                 documentation de chaque feature
 ```
 
