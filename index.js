@@ -1,23 +1,43 @@
 import Tweens from './class/Tweens.js';
 import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
+import GridCircle from './class/GridCircle.js';
+import { cellToPosition } from './lib/grid.js';
 
 const CELL_SIZE = 30;
 const FREE_COLOR = '#e8dcc4';
 const WALL_COLOR = '#3b2f2f';
+const CIRCLE_COLOR = '#c0392b';
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-const stage = new AutomatonWithPathfinding({
-  rows: Math.floor(canvas.height / CELL_SIZE),
-  cols: Math.floor(canvas.width / CELL_SIZE),
-  aliveProbability: 0.55,
-  birth: [6, 7, 8],
-  survival: [3, 4, 5, 6, 7, 8],
+function createStage() {
+  const stage = new AutomatonWithPathfinding({
+    rows: Math.floor(canvas.height / CELL_SIZE),
+    cols: Math.floor(canvas.width / CELL_SIZE),
+    aliveProbability: 0.55,
+    birth: [6, 7, 8],
+    survival: [3, 4, 5, 6, 7, 8],
+  });
+  stage.evolve(8);
+  return stage;
+}
+
+let stage = createStage();
+let startCell = stage.getRandomFreeCell();
+while (startCell === null) {
+  stage = createStage();
+  startCell = stage.getRandomFreeCell();
+}
+
+const circle = new GridCircle({
+  cell: startCell,
+  position: cellToPosition(startCell, CELL_SIZE),
+  radius: CELL_SIZE * 0.35,
+  color: CIRCLE_COLOR,
 });
-stage.evolve(8);
 
 const tweens = new Tweens();
 
@@ -28,6 +48,7 @@ MainLoop.setUpdate(dt => {
 MainLoop.setDraw(() => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   stage.draw(ctx, CELL_SIZE, FREE_COLOR, WALL_COLOR);
+  circle.draw(ctx);
 });
 
 MainLoop.start();

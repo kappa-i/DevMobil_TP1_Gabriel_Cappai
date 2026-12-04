@@ -6,6 +6,22 @@ export default class AutomatonWithPathfinding extends Automaton {
     return this.isAlive(row, col);
   }
 
+  getFreeCells() {
+    const freeCells = [];
+    this.matrix.forEach((row, col) => {
+      if (this.isFree(row, col)) freeCells.push({ row, col });
+    });
+    return freeCells;
+  }
+
+  getRandomFreeCell() {
+    const freeCells = this.getFreeCells();
+    if (freeCells.length === 0) return null;
+
+    const index = Math.floor(Math.random() * freeCells.length);
+    return freeCells[index];
+  }
+
   getWalkableNeighbors({ row, col }) {
     const neighbors = [];
     for (const [nextRow, nextCol] of this.matrix.getNeighborhoodIndexes(row, col)) {
