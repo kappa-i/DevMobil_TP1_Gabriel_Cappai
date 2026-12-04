@@ -10,7 +10,7 @@ const CELL_SIZE = 30;
 const FREE_COLOR = '#e8dcc4';
 const WALL_COLOR = '#3b2f2f';
 const CIRCLE_COLOR = '#c0392b';
-const CIRCLE_SPEED = 0.15;
+const CIRCLE_SPEED = 0.25;
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -29,29 +29,39 @@ function createStage() {
   return stage;
 }
 
-let stage = createStage();
-let startCell = stage.getRandomFreeCell();
-while (startCell === null) {
-  stage = createStage();
-  startCell = stage.getRandomFreeCell();
-}
-
 const tweens = new Tweens();
+const flowArrows = new FlowArrows();
 
-const circle = new GridCircle({
-  cell: startCell,
-  stage,
-  tweens,
-  cellSize: CELL_SIZE,
-  speed: CIRCLE_SPEED,
-  position: cellToPosition(startCell, CELL_SIZE),
-  radius: CELL_SIZE * 0.35,
-  color: CIRCLE_COLOR,
-});
-
+let stage = null;
+let circle = null;
 let destination = null;
 
-const flowArrows = new FlowArrows();
+function createCircle(cell) {
+  return new GridCircle({
+    cell,
+    stage,
+    tweens,
+    cellSize: CELL_SIZE,
+    speed: CIRCLE_SPEED,
+    position: cellToPosition(cell, CELL_SIZE),
+    radius: CELL_SIZE * 0.35,
+    color: CIRCLE_COLOR,
+  });
+}
+
+function generateWorld() {
+  tweens.deleteAll();
+  stage = createStage();
+  let startCell = stage.getRandomFreeCell();
+  while (startCell === null) {
+    stage = createStage();
+    startCell = stage.getRandomFreeCell();
+  }
+  circle = createCircle(startCell);
+  destination = null;
+}
+
+generateWorld();
 
 function getPointerPosition(event) {
   const rect = canvas.getBoundingClientRect();
@@ -83,12 +93,17 @@ canvas.addEventListener('pointerdown', event => {
   chooseDestination(cell);
 });
 
+document.querySelector('#new-stage-button').addEventListener('click', () => {
+  generateWorld();
+});
+
 MainLoop.setUpdate(dt => {
   tweens.update(dt);
 });
 
 MainLoop.setDraw(() => {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = WALL_COLOR;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   stage.draw(ctx, CELL_SIZE, FREE_COLOR, WALL_COLOR);
   if (destination !== null) {
     flowArrows.draw(ctx, stage, CELL_SIZE);

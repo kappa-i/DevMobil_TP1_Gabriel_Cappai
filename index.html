@@ -8,11 +8,17 @@
     * { box-sizing: border-box; }
     body { margin: 0; overflow: hidden; background: #10141e; }
     canvas { display: block; width: 100dvw; height: 100dvh; touch-action: none; user-select: none; }
+    #new-stage-button {
+      position: fixed; top: 12px; right: 12px;
+      padding: 8px 14px; border: none; border-radius: 6px;
+      background: #d11818; color: #e8dcc4; font: 600 14px sans-serif; cursor: pointer;
+    }
   </style>
   <script src="lib/mainloop.min.js"></script>
   <script type="module" src="index.js"></script>
 </head>
 <body>
   <canvas></canvas>
+  <button id="new-stage-button">Nouveau terrain</button>
 </body>
 </html>
