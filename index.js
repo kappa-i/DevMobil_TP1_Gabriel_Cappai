@@ -9,6 +9,7 @@ const CELL_SIZE = 30;
 const FREE_COLOR = '#e8dcc4';
 const WALL_COLOR = '#3b2f2f';
 const CIRCLE_COLOR = '#c0392b';
+const CIRCLE_SPEED = 0.15;
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -34,16 +35,20 @@ while (startCell === null) {
   startCell = stage.getRandomFreeCell();
 }
 
+const tweens = new Tweens();
+
 const circle = new GridCircle({
   cell: startCell,
+  stage,
+  tweens,
+  cellSize: CELL_SIZE,
+  speed: CIRCLE_SPEED,
   position: cellToPosition(startCell, CELL_SIZE),
   radius: CELL_SIZE * 0.35,
   color: CIRCLE_COLOR,
 });
 
 let destination = null;
-
-const tweens = new Tweens();
 
 function getPointerPosition(event) {
   const rect = canvas.getBoundingClientRect();
@@ -65,9 +70,11 @@ function canCircleReach(cell) {
 function chooseDestination(cell) {
   stage.flowFieldTo(cell.row, cell.col);
   destination = new Destination({ cell, isReachable: canCircleReach(cell) });
+  if (destination.isReachable) circle.moveToNextCell();
 }
 
 canvas.addEventListener('pointerdown', event => {
+  if (circle.isMoving()) return;
   const cell = positionToCell(getPointerPosition(event), CELL_SIZE);
   if (!isValidDestination(cell)) return;
   chooseDestination(cell);
