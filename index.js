@@ -2,6 +2,7 @@ import Tweens from './class/Tweens.js';
 import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import GridCircle from './class/GridCircle.js';
 import Destination from './class/Destination.js';
+import FlowArrows from './class/FlowArrows.js';
 import Vector2D from './class/Vector2D.js';
 import { cellToPosition, positionToCell, isSameCell } from './lib/grid.js';
 
@@ -50,6 +51,8 @@ const circle = new GridCircle({
 
 let destination = null;
 
+const flowArrows = new FlowArrows();
+
 function getPointerPosition(event) {
   const rect = canvas.getBoundingClientRect();
   return new Vector2D({
@@ -87,7 +90,10 @@ MainLoop.setUpdate(dt => {
 MainLoop.setDraw(() => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   stage.draw(ctx, CELL_SIZE, FREE_COLOR, WALL_COLOR);
-  if (destination !== null) destination.draw(ctx, CELL_SIZE);
+  if (destination !== null) {
+    flowArrows.draw(ctx, stage, CELL_SIZE);
+    destination.draw(ctx, CELL_SIZE);
+  }
   circle.draw(ctx);
 });
 
