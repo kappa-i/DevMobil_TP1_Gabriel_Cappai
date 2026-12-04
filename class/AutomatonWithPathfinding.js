@@ -6,6 +6,10 @@ export default class AutomatonWithPathfinding extends Automaton {
     return this.isAlive(row, col);
   }
 
+  isInside(row, col) {
+    return this.matrix.isValidIndex(row, col);
+  }
+
   getFreeCells() {
     const freeCells = [];
     this.matrix.forEach((row, col) => {

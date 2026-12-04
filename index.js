@@ -1,7 +1,9 @@
 import Tweens from './class/Tweens.js';
 import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import GridCircle from './class/GridCircle.js';
-import { cellToPosition } from './lib/grid.js';
+import Destination from './class/Destination.js';
+import Vector2D from './class/Vector2D.js';
+import { cellToPosition, positionToCell, isSameCell } from './lib/grid.js';
 
 const CELL_SIZE = 30;
 const FREE_COLOR = '#e8dcc4';
@@ -39,7 +41,37 @@ const circle = new GridCircle({
   color: CIRCLE_COLOR,
 });
 
+let destination = null;
+
 const tweens = new Tweens();
+
+function getPointerPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+  return new Vector2D({
+    x: (event.clientX - rect.left) * canvas.width / rect.width,
+    y: (event.clientY - rect.top) * canvas.height / rect.height,
+  });
+}
+
+function isValidDestination(cell) {
+  return stage.isInside(cell.row, cell.col) && stage.isFree(cell.row, cell.col);
+}
+
+function canCircleReach(cell) {
+  if (isSameCell(circle.cell, cell)) return true;
+  return stage.getNextCell(circle.cell.row, circle.cell.col) !== false;
+}
+
+function chooseDestination(cell) {
+  stage.flowFieldTo(cell.row, cell.col);
+  destination = new Destination({ cell, isReachable: canCircleReach(cell) });
+}
+
+canvas.addEventListener('pointerdown', event => {
+  const cell = positionToCell(getPointerPosition(event), CELL_SIZE);
+  if (!isValidDestination(cell)) return;
+  chooseDestination(cell);
+});
 
 MainLoop.setUpdate(dt => {
   tweens.update(dt);
@@ -48,6 +80,7 @@ MainLoop.setUpdate(dt => {
 MainLoop.setDraw(() => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   stage.draw(ctx, CELL_SIZE, FREE_COLOR, WALL_COLOR);
+  if (destination !== null) destination.draw(ctx, CELL_SIZE);
   circle.draw(ctx);
 });
 
